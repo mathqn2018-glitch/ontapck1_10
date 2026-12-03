@@ -387,13 +387,13 @@
             </section>
         </main>
 
-        <footer class="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500">
+        <footer class="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500 no-print">
             Hệ thống kiểm tra Toán 10 tự động xáo trộn đề • Chúc các em làm bài thật tốt!
         </footer>
     </div>
 
     <!-- Custom Modal (No alert/confirm) -->
-    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 no-print">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
             <h3 id="modal-title" class="text-lg font-extrabold text-slate-900">Xác nhận</h3>
             <p id="modal-message" class="text-sm text-slate-600 leading-relaxed"></p>
@@ -1110,6 +1110,214 @@
             {
                 uid: "TF-1.3",
                 topic: "Trọng tâm & Vectơ",
+                text: "Cho tam giác $ABC$ có trọng tâm $G$, điểm $D$ đối xứng với điểm $B$ qua điểm $G$. Gọi $M$ là trung điểm của $AC$. Xét tính đúng sai của các phát biểu sau:",
+                svg: SVGS.p2_3,
+                items: [
+                    {
+                        text: "$\\overrightarrow{MG} = \\overrightarrow{MD}$.",
+                        correct: false,
+                        explanation: "Vì $BG = 2GM$ và $GD = BG$ nên $M$ là trung điểm của $GD$, do đó $\\overrightarrow{MG} = -\\overrightarrow{MD}$ (ngược hướng)."
+                    },
+                    {
+                        text: "$\\overrightarrow{AG} + \\overrightarrow{AD} = \\overrightarrow{AC}$.",
+                        correct: true,
+                        explanation: "Vì $M$ là trung điểm của cả hai đường chéo $AC$ và $GD$ nên $AGCD$ là hình bình hành $\\Rightarrow \\overrightarrow{AG} + \\overrightarrow{AD} = \\overrightarrow{AC}$."
+                    },
+                    {
+                        text: "$\\overrightarrow{BM} + \\overrightarrow{GD} = 5\\overrightarrow{BD}$.",
+                        correct: false,
+                        explanation: "Ta có $\\overrightarrow{BM} = \\dfrac{3}{4}\\overrightarrow{BD}$ và $\\overrightarrow{GD} = \\dfrac{1}{2}\\overrightarrow{BD} \\Rightarrow \\overrightarrow{BM} + \\overrightarrow{GD} = \\dfrac{5}{4}\\overrightarrow{BD} \\ne 5\\overrightarrow{BD}$."
+                    },
+                    {
+                        text: "Trong mặt phẳng $Oxy$, cho $G(-1; 2)$ và $M(2; -2)$. Khi đó độ dài $BD = 16$.",
+                        correct: false,
+                        explanation: "Ta có $\\overrightarrow{GM} = (3; -4) \\Rightarrow GM = 5$. Suy ra $BG = 2GM = 10$ và $BD = 2BG = 20 \\ne 16$."
+                    }
+                ]
+            }
+        ];
+
+        // PART III BANK: 6 Short Answer Questions from PDF (Will randomly pick 2)
+        const PART3_BANK = [
+            {
+                uid: "SA-1.1",
+                topic: "Ứng dụng tập hợp",
+                text: "Lớp 10A có $7$ học sinh giỏi Toán, $5$ học sinh giỏi Lý, $6$ học sinh giỏi Hóa, $3$ học sinh giỏi cả Toán và Lý, $4$ học sinh giỏi cả Toán và Hóa, $2$ học sinh giỏi cả Lý và Hóa, $1$ học sinh giỏi cả $3$ môn Toán, Lý, Hóa. Tìm số học sinh giỏi ít nhất một trong ba môn đó.",
+                answer: "10",
+                unit: "học sinh",
+                explanation: "Áp dụng công thức cộng tập hợp: $n(T \\cup L \\cup H) = 7 + 5 + 6 - 3 - 4 - 2 + 1 = 10$ học sinh."
+            },
+            {
+                uid: "SA-1.2",
+                topic: "Mệnh đề",
+                text: "Có bao nhiêu mệnh đề <strong>đúng</strong> trong các mệnh đề sau?<br>&bull; $A$: “Phương trình $x^2 - 3x + 2 = 0$ có nghiệm nguyên”.<br>&bull; $B$: “Có duy nhất một số nguyên tố chẵn”.<br>&bull; $C$: “$1 + 2 > 3$”.",
+                answer: "2",
+                unit: "mệnh đề",
+                explanation: "$A$ đúng (nghiệm $x = 1; x = 2 \\in \\mathbb{Z}$), $B$ đúng (số $2$ là số nguyên tố chẵn duy nhất), $C$ sai. Vậy có $2$ mệnh đề đúng."
+            },
+            {
+                uid: "SA-1.3",
+                topic: "Ứng dụng tập hợp",
+                text: "Bạn A thống kê số ngày có mưa, có sương mù ở bản mình trong tháng $3$ (có $31$ ngày) vào một thời điểm nhất định và được kết quả: $14$ ngày có mưa, $15$ ngày có sương mù, trong đó $10$ ngày có cả mưa và sương mù. Hỏi trong tháng $3$ đó có bao nhiêu ngày không có mưa và không có sương mù?",
+                answer: "12",
+                unit: "ngày",
+                explanation: "Số ngày có mưa hoặc sương mù là $14 + 15 - 10 = 19$ ngày. Số ngày không mưa và không sương mù là $31 - 19 = 12$ ngày."
+            },
+            {
+                uid: "SA-1.4",
+                topic: "Ứng dụng tập hợp",
+                text: "Một lớp học có $25$ học sinh chơi bóng đá, $23$ học sinh chơi bóng bàn, $14$ học sinh chơi cả bóng đá và bóng bàn, $6$ học sinh không chơi môn nào. Tìm số học sinh <strong>chỉ chơi một môn thể thao</strong>.",
+                answer: "20",
+                unit: "học sinh",
+                explanation: "Số học sinh chỉ chơi bóng đá: $25 - 14 = 11$. Chỉ chơi bóng bàn: $23 - 14 = 9$. Tổng số học sinh chỉ chơi một môn là $11 + 9 = 20$."
+            },
+            {
+                uid: "SA-1.5",
+                topic: "Ứng dụng tập hợp",
+                text: "Một lớp học mầm non có $35$ học sinh, trong đó có $15$ học sinh thích ăn dưa hấu, $18$ học sinh thích ăn cam và $10$ học sinh thích ăn cả dưa hấu và cam. Hỏi có bao nhiêu học sinh trong lớp không thích ăn cả dưa hấu lẫn cam?",
+                answer: "12",
+                unit: "học sinh",
+                explanation: "Số học sinh thích ít nhất một trong hai loại quả: $15 + 18 - 10 = 23$. Số học sinh không thích loại nào: $35 - 23 = 12$."
+            },
+            {
+                uid: "SA-2.1",
+                topic: "BPT bậc nhất hai ẩn",
+                text: "Nghiệm của bất phương trình $\\dfrac{x}{2} + \\dfrac{y}{3} - 1 \\le 0$ có dạng $(x; y)$ trong đó $x, y$ là các số nguyên dương. Tính giá trị $S = x + y$.",
+                answer: "2",
+                unit: "",
+                explanation: "Bất phương trình $\\Leftrightarrow 3x + 2y \\le 6$. Với $x, y \\in \\mathbb{N}^*$, chỉ có cặp duy nhất $x = 1, y = 1$ thỏa mãn ($3(1) + 2(1) = 5 \\le 6$). Vậy $S = 1 + 1 = 2$."
+            }
+        ];
+
+        /* =========================================================
+         * 3. SHUFFLE & DYNAMIC EXAM GENERATOR
+         * ========================================================= */
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function generateRandomizedExam() {
+            // 1. Pick 12 Part I questions: 1 from each of 10 groups + 2 extra from 2 random groups
+            const chosenP1 = [];
+            const usedUids = new Set();
+
+            for (let g = 1; g <= 10; g++) {
+                const groupPool = PART1_BANK.filter(q => q.group === g);
+                const pick = groupPool[Math.floor(Math.random() * groupPool.length)];
+                chosenP1.push(pick);
+                usedUids.add(pick.uid);
+            }
+
+            // Pick 2 extra questions from 2 distinct random groups
+            const extraGroups = shuffleArray([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).slice(0, 2);
+            extraGroups.forEach(g => {
+                const remainPool = PART1_BANK.filter(q => q.group === g && !usedUids.has(q.uid));
+                const pick = remainPool[Math.floor(Math.random() * remainPool.length)];
+                chosenP1.push(pick);
+                usedUids.add(pick.uid);
+            });
+
+            // Shuffle order of 12 questions AND shuffle options A, B, C, D of each question
+            const activePart1 = shuffleArray(chosenP1).map((q, index) => {
+                const indexedOpts = q.options.map((text, origIdx) => ({ text, isCorrect: origIdx === q.correct }));
+                const shuffledOpts = shuffleArray(indexedOpts);
+                const newCorrectIdx = shuffledOpts.findIndex(o => o.isCorrect);
+                return {
+                    id: index + 1,
+                    uid: q.uid,
+                    topic: q.topic,
+                    text: q.text,
+                    svg: q.svg || "",
+                    options: shuffledOpts.map(o => o.text),
+                    correct: newCorrectIdx,
+                    explanation: q.explanation
+                };
+            });
+
+            // 2. Pick 2 Part II questions from 3, shuffle order & shuffle 4 sub-items a, b, c, d
+            const subKeys = ['a', 'b', 'c', 'd'];
+            const activePart2 = shuffleArray(PART2_BANK).slice(0, 2).map((q, index) => {
+                const shuffledItems = shuffleArray(q.items).map((it, i) => ({
+                    key: subKeys[i],
+                    text: it.text,
+                    correct: it.correct,
+                    explanation: it.explanation
+                }));
+                return {
+                    id: index + 1,
+                    uid: q.uid,
+                    topic: q.topic,
+                    text: q.text,
+                    svg: q.svg || "",
+                    items: shuffledItems
+                };
+            });
+
+            // 3. Pick 2 Part III questions from 6 and shuffle order
+            const activePart3 = shuffleArray(PART3_BANK).slice(0, 2).map((q, index) => ({
+                id: index + 1,
+                uid: q.uid,
+                topic: q.topic,
+                text: q.text,
+                answer: q.answer,
+                unit: q.unit,
+                explanation: q.explanation
+            }));
+
+            // Generate a unique 4-digit Exam Code
+            const examCode = `MĐ-${Math.floor(1000 + Math.random() * 9000)}`;
+
+            return { examCode, activePart1, activePart2, activePart3 };
+        }
+
+        /* =========================================================
+         * 4. APPLICATION STATE & MATH RENDER HELPER
+         * ========================================================= */
+        let currentExam = null;
+        let studentInfo = { name: "", cls: "" };
+        let userPart1 = {}; // { qId: optIdx }
+        let userPart2 = {}; // { "qId_key": boolean }
+        let userPart3 = {}; // { qId: string }
+        let isSubmitted = false;
+        let timeLeft = 45 * 60;
+        let timerInterval = null;
+
+        const TOTAL_ITEMS = 12 + 8 + 2; // 22 items
+
+        function renderMathInElementSafe(el) {
+            try {
+                if (typeof renderMathInElement === 'function') {
+                    renderMathInElement(el, {
+                        delimiters: [
+                            { left: "$$", right: "$$", display: true },
+                            { left: "$", right: "$", display: false }
+                        ],
+                        throwOnError: false
+                    });
+                } else {
+                    // Retry briefly in case deferred KaTeX script is still finishing load
+                    setTimeout(() => {
+                        if (typeof renderMathInElement === 'function') {
+                            renderMathInElement(el, {
+                                delimiters: [
+                                    { left: "$$", right: "$$", display: true },
+                                    { left: "$", right: "$", display: false }
+                                ],
+                                throwOnError: false
+                            });
+                        }
+                    }, 350);
+                }
+            } catch (e) {
+                console.warn("KaTeX warning:", e);
+            }
+        }
+
         function validateStartInputs() {
             const nameInput = document.getElementById('start-name').value.trim();
             const classInput = document.getElementById('start-class').value.trim();
