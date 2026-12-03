@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đề Kiểm Tra Toán 10 — Tự Động Xáo Trộn Đề</title>
+    <title>Đề Kiểm Tra Toán 10 — Tự Động Xáo Trộn &amp; Tải Đề Giấy PDF</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -27,10 +27,31 @@
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Clean Paper Exam Print Typography (No Answers) */
+        .paper-sheet {
+            font-family: 'Times New Roman', Georgia, serif;
+            color: #0f172a;
+            line-height: 1.5;
+            background: #ffffff;
+        }
+        .paper-sheet .katex { font-size: 1.0em; }
+        .paper-block {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
         @media print {
             .no-print { display: none !important; }
-            body { background: #ffffff !important; }
-            .question-card { break-inside: avoid; box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+            body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
+            #paper-preview-screen { padding: 0 !important; background: #ffffff !important; }
+            #paper-sheet-content {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 8mm 10mm !important;
+                max-width: 100% !important;
+            }
+            .question-card, .paper-block { break-inside: avoid; box-shadow: none !important; }
         }
     </style>
 </head>
@@ -88,20 +109,85 @@
                             class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
                     </div>
                     <p id="start-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2">
-                        Vui lòng nhập Họ tên và Lớp trước khi bắt đầu làm bài!
+                        Vui lòng nhập Họ tên và Lớp trước khi tạo đề!
                     </p>
                 </div>
 
-                <button onclick="startNewExam()"
-                    class="w-full py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-base shadow-md transition cursor-pointer flex items-center justify-center gap-2">
-                    <span>Bắt đầu làm bài (Tạo đề ngẫu nhiên)</span>
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                    </svg>
-                </button>
+                <!-- Two Clear Modes: Online Test vs Paper Exam (No Answers) -->
+                <div class="space-y-3 pt-1">
+                    <button onclick="startNewExam()"
+                        class="w-full py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-md transition cursor-pointer flex items-center justify-center gap-2">
+                        <span>Làm bài trực tuyến ngay (Chấm điểm tự động)</span>
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </button>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button onclick="openPaperMode(false)"
+                            class="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                            </svg>
+                            <span>Xem &amp; In đề giấy (Không đáp án)</span>
+                        </button>
+
+                        <button id="btn-direct-pdf-start" onclick="openPaperMode(true)"
+                            class="w-full py-3 px-4 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                            <span>Tải đề giấy PDF (Không đáp án)</span>
+                        </button>
+                    </div>
+                </div>
+
                 <p class="text-center text-xs text-slate-500">
-                    Thời gian làm bài: <strong>45 phút</strong> • Tổng điểm: <strong>10,0 điểm</strong>
+                    Đề giấy chỉ chứa câu hỏi &amp; chỗ điền bài làm (<strong>không hiển thị đáp án</strong>) • Thời gian: <strong>45 phút</strong> • Thang điểm <strong>10</strong>.
                 </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PAPER EXAM SCREEN (NO ANSWERS) ==================== -->
+    <div id="paper-preview-screen" class="hidden min-h-screen bg-slate-200/70 pb-12">
+        <!-- Sticky Paper Action Bar -->
+        <div class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-300 shadow-sm no-print">
+            <div class="max-w-4xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2">
+                    <button onclick="backToStartFromPaper()"
+                        class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                        ← Đổi tên / Quay lại
+                    </button>
+                    <button onclick="shuffleNewPaperExam()"
+                        class="px-3 py-2 rounded-xl bg-amber-50 border border-amber-300 hover:bg-amber-100 text-amber-800 text-xs sm:text-sm font-bold transition cursor-pointer">
+                        ↻ Xáo đề giấy mới
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="window.print()"
+                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                        </svg>
+                        <span>In đề ngay</span>
+                    </button>
+                    <button id="btn-download-paper-pdf" onclick="downloadBlankPaperPDF()"
+                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        <span>Tải đề trắng (PDF)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Printable A4 Paper Sheet (Strictly NO Answers) -->
+        <div class="max-w-4xl mx-auto px-3 sm:px-6 pt-6">
+            <div id="paper-sheet-content" class="paper-sheet bg-white rounded-xl shadow-lg border border-slate-300 p-6 sm:p-10 space-y-5">
+                <!-- Populated dynamically by renderPaperSheet() -->
             </div>
         </div>
     </div>
@@ -125,6 +211,15 @@
                 </div>
 
                 <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Switch to Paper Print of current exam -->
+                    <button onclick="switchCurrentExamToPaper()" title="In hoặc tải đề trắng không đáp án của mã đề này"
+                        class="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                        </svg>
+                        <span>In đề giấy</span>
+                    </button>
+
                     <!-- Progress pill -->
                     <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-700">
                         <span>Đã làm:</span>
@@ -284,6 +379,10 @@
                 <button id="btn-submit-bottom" onclick="handleSubmitClick()"
                     class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-bold text-base shadow-md transition cursor-pointer">
                     Nộp bài và xem điểm ngay
+                </button>
+                <button onclick="switchCurrentExamToPaper()"
+                    class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+                    In / Tải đề giấy (Không đáp án)
                 </button>
             </section>
         </main>
@@ -1011,219 +1110,219 @@
             {
                 uid: "TF-1.3",
                 topic: "Trọng tâm & Vectơ",
-                text: "Cho tam giác $ABC$ có trọng tâm $G$, điểm $D$ đối xứng với điểm $B$ qua điểm $G$. Gọi $M$ là trung điểm của $AC$. Xét tính đúng sai của các phát biểu sau:",
-                svg: SVGS.p2_3,
-                items: [
-                    {
-                        text: "$\\overrightarrow{MG} = \\overrightarrow{MD}$.",
-                        correct: false,
-                        explanation: "Vì $BG = 2GM$ và $GD = BG$ nên $M$ là trung điểm của $GD$, do đó $\\overrightarrow{MG} = -\\overrightarrow{MD}$ (ngược hướng)."
-                    },
-                    {
-                        text: "$\\overrightarrow{AG} + \\overrightarrow{AD} = \\overrightarrow{AC}$.",
-                        correct: true,
-                        explanation: "Vì $M$ là trung điểm của cả hai đường chéo $AC$ và $GD$ nên $AGCD$ là hình bình hành $\\Rightarrow \\overrightarrow{AG} + \\overrightarrow{AD} = \\overrightarrow{AC}$."
-                    },
-                    {
-                        text: "$\\overrightarrow{BM} + \\overrightarrow{GD} = 5\\overrightarrow{BD}$.",
-                        correct: false,
-                        explanation: "Ta có $\\overrightarrow{BM} = \\dfrac{3}{4}\\overrightarrow{BD}$ và $\\overrightarrow{GD} = \\dfrac{1}{2}\\overrightarrow{BD} \\Rightarrow \\overrightarrow{BM} + \\overrightarrow{GD} = \\dfrac{5}{4}\\overrightarrow{BD} \\ne 5\\overrightarrow{BD}$."
-                    },
-                    {
-                        text: "Trong mặt phẳng $Oxy$, cho $G(-1; 2)$ và $M(2; -2)$. Khi đó độ dài $BD = 16$.",
-                        correct: false,
-                        explanation: "Ta có $\\overrightarrow{GM} = (3; -4) \\Rightarrow GM = 5$. Suy ra $BG = 2GM = 10$ và $BD = 2BG = 20 \\ne 16$."
-                    }
-                ]
-            }
-        ];
-
-        // PART III BANK: 6 Short Answer Questions from PDF (Will randomly pick 2)
-        const PART3_BANK = [
-            {
-                uid: "SA-1.1",
-                topic: "Ứng dụng tập hợp",
-                text: "Lớp 10A có $7$ học sinh giỏi Toán, $5$ học sinh giỏi Lý, $6$ học sinh giỏi Hóa, $3$ học sinh giỏi cả Toán và Lý, $4$ học sinh giỏi cả Toán và Hóa, $2$ học sinh giỏi cả Lý và Hóa, $1$ học sinh giỏi cả $3$ môn Toán, Lý, Hóa. Tìm số học sinh giỏi ít nhất một trong ba môn đó.",
-                answer: "10",
-                unit: "học sinh",
-                explanation: "Áp dụng công thức cộng tập hợp: $n(T \\cup L \\cup H) = 7 + 5 + 6 - 3 - 4 - 2 + 1 = 10$ học sinh."
-            },
-            {
-                uid: "SA-1.2",
-                topic: "Mệnh đề",
-                text: "Có bao nhiêu mệnh đề <strong>đúng</strong> trong các mệnh đề sau?<br>&bull; $A$: “Phương trình $x^2 - 3x + 2 = 0$ có nghiệm nguyên”.<br>&bull; $B$: “Có duy nhất một số nguyên tố chẵn”.<br>&bull; $C$: “$1 + 2 > 3$”.",
-                answer: "2",
-                unit: "mệnh đề",
-                explanation: "$A$ đúng (nghiệm $x = 1; x = 2 \\in \\mathbb{Z}$), $B$ đúng (số $2$ là số nguyên tố chẵn duy nhất), $C$ sai. Vậy có $2$ mệnh đề đúng."
-            },
-            {
-                uid: "SA-1.3",
-                topic: "Ứng dụng tập hợp",
-                text: "Bạn A thống kê số ngày có mưa, có sương mù ở bản mình trong tháng $3$ (có $31$ ngày) vào một thời điểm nhất định và được kết quả: $14$ ngày có mưa, $15$ ngày có sương mù, trong đó $10$ ngày có cả mưa và sương mù. Hỏi trong tháng $3$ đó có bao nhiêu ngày không có mưa và không có sương mù?",
-                answer: "12",
-                unit: "ngày",
-                explanation: "Số ngày có mưa hoặc sương mù là $14 + 15 - 10 = 19$ ngày. Số ngày không mưa và không sương mù là $31 - 19 = 12$ ngày."
-            },
-            {
-                uid: "SA-1.4",
-                topic: "Ứng dụng tập hợp",
-                text: "Một lớp học có $25$ học sinh chơi bóng đá, $23$ học sinh chơi bóng bàn, $14$ học sinh chơi cả bóng đá và bóng bàn, $6$ học sinh không chơi môn nào. Tìm số học sinh <strong>chỉ chơi một môn thể thao</strong>.",
-                answer: "20",
-                unit: "học sinh",
-                explanation: "Số học sinh chỉ chơi bóng đá: $25 - 14 = 11$. Chỉ chơi bóng bàn: $23 - 14 = 9$. Tổng số học sinh chỉ chơi một môn là $11 + 9 = 20$."
-            },
-            {
-                uid: "SA-1.5",
-                topic: "Ứng dụng tập hợp",
-                text: "Một lớp học mầm non có $35$ học sinh, trong đó có $15$ học sinh thích ăn dưa hấu, $18$ học sinh thích ăn cam và $10$ học sinh thích ăn cả dưa hấu và cam. Hỏi có bao nhiêu học sinh trong lớp không thích ăn cả dưa hấu lẫn cam?",
-                answer: "12",
-                unit: "học sinh",
-                explanation: "Số học sinh thích ít nhất một trong hai loại quả: $15 + 18 - 10 = 23$. Số học sinh không thích loại nào: $35 - 23 = 12$."
-            },
-            {
-                uid: "SA-2.1",
-                topic: "BPT bậc nhất hai ẩn",
-                text: "Nghiệm của bất phương trình $\\dfrac{x}{2} + \\dfrac{y}{3} - 1 \\le 0$ có dạng $(x; y)$ trong đó $x, y$ là các số nguyên dương. Tính giá trị $S = x + y$.",
-                answer: "2",
-                unit: "",
-                explanation: "Bất phương trình $\\Leftrightarrow 3x + 2y \\le 6$. Với $x, y \\in \\mathbb{N}^*$, chỉ có cặp duy nhất $x = 1, y = 1$ thỏa mãn ($3(1) + 2(1) = 5 \\le 6$). Vậy $S = 1 + 1 = 2$."
-            }
-        ];
-
-        /* =========================================================
-         * 3. SHUFFLE & DYNAMIC EXAM GENERATOR
-         * ========================================================= */
-        function shuffleArray(arr) {
-            const copy = [...arr];
-            for (let i = copy.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [copy[i], copy[j]] = [copy[j], copy[i]];
-            }
-            return copy;
-        }
-
-        function generateRandomizedExam() {
-            // 1. Pick 12 Part I questions: 1 from each of 10 groups + 2 extra from 2 random groups
-            const chosenP1 = [];
-            const usedUids = new Set();
-
-            for (let g = 1; g <= 10; g++) {
-                const groupPool = PART1_BANK.filter(q => q.group === g);
-                const pick = groupPool[Math.floor(Math.random() * groupPool.length)];
-                chosenP1.push(pick);
-                usedUids.add(pick.uid);
-            }
-
-            // Pick 2 extra questions from 2 distinct random groups
-            const extraGroups = shuffleArray([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).slice(0, 2);
-            extraGroups.forEach(g => {
-                const remainPool = PART1_BANK.filter(q => q.group === g && !usedUids.has(q.uid));
-                const pick = remainPool[Math.floor(Math.random() * remainPool.length)];
-                chosenP1.push(pick);
-                usedUids.add(pick.uid);
-            });
-
-            // Shuffle order of 12 questions AND shuffle options A, B, C, D of each question
-            const activePart1 = shuffleArray(chosenP1).map((q, index) => {
-                const indexedOpts = q.options.map((text, origIdx) => ({ text, isCorrect: origIdx === q.correct }));
-                const shuffledOpts = shuffleArray(indexedOpts);
-                const newCorrectIdx = shuffledOpts.findIndex(o => o.isCorrect);
-                return {
-                    id: index + 1,
-                    uid: q.uid,
-                    topic: q.topic,
-                    text: q.text,
-                    svg: q.svg || "",
-                    options: shuffledOpts.map(o => o.text),
-                    correct: newCorrectIdx,
-                    explanation: q.explanation
-                };
-            });
-
-            // 2. Pick 2 Part II questions from 3, shuffle order & shuffle 4 sub-items a, b, c, d
-            const subKeys = ['a', 'b', 'c', 'd'];
-            const activePart2 = shuffleArray(PART2_BANK).slice(0, 2).map((q, index) => {
-                const shuffledItems = shuffleArray(q.items).map((it, i) => ({
-                    key: subKeys[i],
-                    text: it.text,
-                    correct: it.correct,
-                    explanation: it.explanation
-                }));
-                return {
-                    id: index + 1,
-                    uid: q.uid,
-                    topic: q.topic,
-                    text: q.text,
-                    svg: q.svg || "",
-                    items: shuffledItems
-                };
-            });
-
-            // 3. Pick 2 Part III questions from 6 and shuffle order
-            const activePart3 = shuffleArray(PART3_BANK).slice(0, 2).map((q, index) => ({
-                id: index + 1,
-                uid: q.uid,
-                topic: q.topic,
-                text: q.text,
-                answer: q.answer,
-                unit: q.unit,
-                explanation: q.explanation
-            }));
-
-            // Generate a unique 4-digit Exam Code
-            const examCode = `MĐ-${Math.floor(1000 + Math.random() * 9000)}`;
-
-            return { examCode, activePart1, activePart2, activePart3 };
-        }
-
-        /* =========================================================
-         * 4. APPLICATION STATE
-         * ========================================================= */
-        let currentExam = null;
-        let studentInfo = { name: "", cls: "" };
-        let userPart1 = {}; // { qId: optIdx }
-        let userPart2 = {}; // { "qId_key": boolean }
-        let userPart3 = {}; // { qId: string }
-        let isSubmitted = false;
-        let timeLeft = 45 * 60;
-        let timerInterval = null;
-
-        const TOTAL_ITEMS = 12 + 8 + 2; // 22 items
-
-        /* =========================================================
-         * 5. START & RENDER FUNCTIONS
-         * ========================================================= */
-        function renderMathInElementSafe(el) {
-            try {
-                if (typeof renderMathInElement === 'function') {
-                    renderMathInElement(el, {
-                        delimiters: [
-                            { left: "$$", right: "$$", display: true },
-                            { left: "$", right: "$", display: false }
-                        ],
-                        throwOnError: false
-                    });
-                }
-            } catch (e) {
-                console.warn("KaTeX warning:", e);
-            }
-        }
-
-        function startNewExam() {
+        function validateStartInputs() {
             const nameInput = document.getElementById('start-name').value.trim();
             const classInput = document.getElementById('start-class').value.trim();
             const errEl = document.getElementById('start-error');
 
             if (!nameInput || !classInput) {
                 errEl.classList.remove('hidden');
-                return;
+                return false;
             }
             errEl.classList.add('hidden');
-
             studentInfo.name = nameInput;
             studentInfo.cls = classInput;
+            return true;
+        }
+
+        /* =========================================================
+         * 5A. PAPER MODE (BLANK EXAM WITHOUT ANSWERS FOR PRINTING / PDF)
+         * ========================================================= */
+        function openPaperMode(autoDownloadPDF) {
+            if (!validateStartInputs()) return;
+            currentExam = generateRandomizedExam();
+            showPaperScreen(autoDownloadPDF);
+        }
+
+        function switchCurrentExamToPaper() {
+            clearInterval(timerInterval);
+            showPaperScreen(false);
+        }
+
+        function showPaperScreen(autoDownloadPDF) {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('exam-workspace').classList.add('hidden');
+            document.getElementById('paper-preview-screen').classList.remove('hidden');
+
+            renderPaperSheet();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (autoDownloadPDF) {
+                // Allow KaTeX to finish rendering formulas before exporting PDF
+                setTimeout(() => {
+                    downloadBlankPaperPDF();
+                }, 450);
+            }
+        }
+
+        function shuffleNewPaperExam() {
+            currentExam = generateRandomizedExam();
+            renderPaperSheet();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function backToStartFromPaper() {
+            document.getElementById('paper-preview-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
+        function renderPaperSheet() {
+            const labels = ['A', 'B', 'C', 'D'];
+            const container = document.getElementById('paper-sheet-content');
+
+            // Part I HTML (Strictly NO answers, includes SVG diagrams if any)
+            const p1Html = currentExam.activePart1.map(q => `
+                <div class="paper-block mb-3.5 text-[14.5px]">
+                    <div class="mb-1.5"><strong>Câu ${q.id}.</strong> ${q.text}</div>
+                    ${q.svg || ''}
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 pl-4">
+                        ${q.options.map((opt, idx) => `<div><strong>${labels[idx]}.</strong> ${opt}</div>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            // Part II HTML (Strictly NO answers, with Đ / S checkboxes for paper)
+            const p2Html = currentExam.activePart2.map(q => `
+                <div class="paper-block mb-4 text-[14.5px]">
+                    <div class="mb-1.5"><strong>Câu ${q.id}.</strong> ${q.text}</div>
+                    ${q.svg || ''}
+                    <table class="w-full border-collapse border border-slate-400 text-[14px] mt-2">
+                        <thead>
+                            <tr class="bg-slate-100">
+                                <th class="border border-slate-400 px-2.5 py-1 text-left">Mệnh đề</th>
+                                <th class="border border-slate-400 px-2 py-1 text-center w-16">Đúng</th>
+                                <th class="border border-slate-400 px-2 py-1 text-center w-16">Sai</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${q.items.map(it => `
+                                <tr>
+                                    <td class="border border-slate-400 px-2.5 py-1.5"><strong>${it.key})</strong> ${it.text}</td>
+                                    <td class="border border-slate-400 px-2 py-1.5 text-center">&#9744;</td>
+                                    <td class="border border-slate-400 px-2 py-1.5 text-center">&#9744;</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `).join('');
+
+            // Part III HTML (Strictly NO answers, with dotted line to write answer)
+            const p3Html = currentExam.activePart3.map(q => `
+                <div class="paper-block mb-3.5 text-[14.5px]">
+                    <div><strong>Câu ${q.id}.</strong> ${q.text}</div>
+                    <div class="mt-2 font-semibold text-[14px]">
+                        Đáp số: <span class="inline-block border-b border-dotted border-slate-800 w-44">&nbsp;</span>
+                        ${q.unit ? `<span class="font-normal text-slate-600 ml-1">(${q.unit})</span>` : ''}
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <!-- Formal Exam Header -->
+                <div class="grid grid-cols-12 gap-2 border-b-2 border-slate-800 pb-3 text-center">
+                    <div class="col-span-5 text-[13px] leading-snug">
+                        <p class="font-bold uppercase">TRƯỜNG THPT</p>
+                        <p class="font-bold uppercase">TỔ TOÁN – TIN</p>
+                        <p class="mt-1">———————</p>
+                    </div>
+                    <div class="col-span-7 text-[13.5px] leading-snug">
+                        <p class="font-bold uppercase text-[15px]">ĐỀ KIỂM TRA TỔNG HỢP — MÔN TOÁN 10</p>
+                        <p class="italic">Thời gian làm bài: 45 phút (không kể thời gian phát đề)</p>
+                        <p class="font-bold mt-0.5">Mã đề: ${currentExam.examCode}</p>
+                    </div>
+                </div>
+
+                <!-- Student Info Bar -->
+                <div class="grid grid-cols-12 gap-2 border border-slate-500 rounded px-3 py-2 text-[14px]">
+                    <div class="col-span-7"><strong>Họ và tên học sinh:</strong> ${studentInfo.name}</div>
+                    <div class="col-span-3"><strong>Lớp:</strong> ${studentInfo.cls}</div>
+                    <div class="col-span-2"><strong>Điểm:</strong> .........</div>
+                </div>
+
+                <!-- Part I -->
+                <div>
+                    <h2 class="font-bold text-[15px] uppercase border-b border-slate-400 pb-1 mb-2.5">
+                        PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn (6,0 điểm)
+                    </h2>
+                    <p class="italic text-[13.5px] mb-3">Thí sinh trả lời từ Câu 1 đến Câu 12. Mỗi câu hỏi thí sinh chỉ chọn một phương án (0,5 điểm/câu).</p>
+                    ${p1Html}
+                </div>
+
+                <!-- Part II -->
+                <div>
+                    <h2 class="font-bold text-[15px] uppercase border-b border-slate-400 pb-1 mb-2.5">
+                        PHẦN II. Câu trắc nghiệm đúng sai (2,0 điểm)
+                    </h2>
+                    <p class="italic text-[13.5px] mb-3">Thí sinh trả lời Câu 1 và Câu 2. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh đánh dấu (X) vào ô Đúng hoặc Sai (0,25 điểm/ý).</p>
+                    ${p2Html}
+                </div>
+
+                <!-- Part III -->
+                <div>
+                    <h2 class="font-bold text-[15px] uppercase border-b border-slate-400 pb-1 mb-2.5">
+                        PHẦN III. Câu trắc nghiệm trả lời ngắn (2,0 điểm)
+                    </h2>
+                    <p class="italic text-[13.5px] mb-3">Thí sinh trả lời Câu 1 và Câu 2. Điền kết quả số vào chỗ trống (1,0 điểm/câu).</p>
+                    ${p3Html}
+                </div>
+
+                <div class="text-center font-bold tracking-widest pt-2 text-[14px]">
+                    —————— HẾT ——————
+                </div>
+            `;
+
+            renderMathInElementSafe(container);
+        }
+
+        async function downloadBlankPaperPDF() {
+            const btn = document.getElementById('btn-download-paper-pdf');
+            const originalHtml = btn.innerHTML;
+
+            if (typeof html2pdf === 'undefined') {
+                window.print();
+                return;
+            }
+
+            const safeName = removeVietnameseTones(studentInfo.name || 'Hoc_Sinh');
+            const safeClass = removeVietnameseTones(studentInfo.cls || '10');
+            const fileName = `De_Giay_Toan_10_${currentExam.examCode}_${safeName}_${safeClass}.pdf`;
+            const sheetEl = document.getElementById('paper-sheet-content');
+
+            try {
+                btn.disabled = true;
+                btn.innerHTML = `
+                    <svg class="w-4 h-4 animate-spin shrink-0" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                    </svg>
+                    <span>Đang tạo PDF...</span>
+                `;
+
+                const opt = {
+                    margin: [10, 10, 10, 10],
+                    filename: fileName,
+                    image: { type: 'jpeg', quality: 0.96 },
+                    html2canvas: { scale: 2, useCORS: true, logging: false, scrollY: 0 },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                    pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+                };
+
+                await html2pdf().set(opt).from(sheetEl).save();
+            } catch (err) {
+                console.error('Lỗi tải PDF đề giấy:', err);
+                window.print();
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        }
+
+        function startNewExam() {
+            if (!validateStartInputs()) return;
 
             document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('paper-preview-screen').classList.add('hidden');
             document.getElementById('exam-workspace').classList.remove('hidden');
 
             initFreshExamSession();
