@@ -287,6 +287,7 @@
                     <div>
                         <h3 class="text-lg sm:text-xl font-extrabold text-indigo-900">KẾT QUẢ BÀI LÀM</h3>
                         <p id="result-student-info" class="text-xs sm:text-sm text-indigo-700 mt-0.5"></p>
+                        <p id="sheet-sync-status" class="hidden text-xs font-semibold mt-1"></p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 no-print">
                         <button id="btn-download-pdf" onclick="downloadPDF()"
@@ -411,6 +412,12 @@
     </div>
 
     <script>
+        /* =========================================================
+         * 0. CẤU HÌNH GỬI ĐIỂM VỀ GOOGLE SHEETS (XUẤT EXCEL CẢ LỚP)
+         * ========================================================= */
+        // Đường link Web App Apps Script nhận điểm tự động:
+        const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbxBqBz9bAXIomR1qVht3uqnfExwpV71uN8_FiMBSY9d20RfN1rXiVVEYiI6qlAFfCfXnA/exec";
+
         /* =========================================================
          * 1. INLINE SVG DIAGRAMS (SHARP & SELF-CONTAINED)
          * ========================================================= */
@@ -2043,9 +2050,52 @@
             document.getElementById('btn-submit-top').textContent = "Xem kết quả";
             document.getElementById('btn-submit-bottom').textContent = "Xem lại bảng điểm";
 
+            // Gửi điểm tự động về Google Sheets (nếu giáo viên đã dán link GOOGLE_SHEET_URL)
+            sendScoreToGoogleSheet({
+                submittedAt: nowStr,
+                subject: "Toán 10 - Kiểm tra tổng hợp",
+                name: studentInfo.name,
+                cls: studentInfo.cls,
+                examCode: currentExam.examCode,
+                p1Score: Number(p1Score.toFixed(2)),
+                p2Score: Number(p2Score.toFixed(2)),
+                p3Score: Number(p3Score.toFixed(2)),
+                totalScore: Number(totalScore.toFixed(2)),
+                rating: rating,
+                duration: `${usedMin} phút ${usedRemSec} giây`,
+                note: isTimeUp ? "Hết giờ tự động nộp" : "Nộp đúng giờ"
+            });
+
             const resultPanel = document.getElementById('result-panel');
             resultPanel.classList.remove('hidden');
             scrollToEl('result-panel');
+        }
+
+        async function sendScoreToGoogleSheet(payload) {
+            const statusEl = document.getElementById('sheet-sync-status');
+            if (!GOOGLE_SHEET_URL || GOOGLE_SHEET_URL.trim() === "") {
+                statusEl.classList.add('hidden');
+                return;
+            }
+
+            statusEl.classList.remove('hidden');
+            statusEl.className = "text-xs font-semibold mt-1 text-amber-700";
+            statusEl.textContent = "⏳ Đang gửi điểm về bảng điểm của giáo viên...";
+
+            try {
+                await fetch(GOOGLE_SHEET_URL.trim(), {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(payload)
+                });
+                statusEl.className = "text-xs font-semibold mt-1 text-emerald-700";
+                statusEl.textContent = "✅ Đã lưu điểm tự động về bảng điểm của giáo viên!";
+            } catch (err) {
+                console.error("Lỗi gửi điểm về Google Sheets:", err);
+                statusEl.className = "text-xs font-semibold mt-1 text-rose-700";
+                statusEl.innerHTML = `⚠️ Không gửi được điểm do lỗi mạng. Em hãy bấm <strong>Tải bài làm (PDF)</strong> để nộp cho giáo viên.`;
+            }
         }
 
         function removeVietnameseTones(str) {
@@ -2084,7 +2134,6 @@
                     <span>Đang tạo PDF...</span>
                 `;
 
-                // Sync typed short-answer inputs into value attribute for html2canvas
                 currentExam.activePart3.forEach(q => {
                     const inp = document.getElementById(`p3-input-${q.id}`);
                     if (inp) inp.setAttribute('value', inp.value);
