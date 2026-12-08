@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đề Kiểm Tra Toán 10 — Tự Động Xáo Trộn &amp; Tải Đề Giấy PDF</title>
+    <title>Đề Kiểm Tra Toán 10 (35 Phút) — Xáo Trộn, Đếm Giờ &amp; Tải Đề PDF</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -73,7 +73,7 @@
                     BÀI KIỂM TRA TOÁN 10
                 </h1>
                 <p class="text-sm text-indigo-100 mt-1.5">
-                    Mỗi lượt bấm bắt đầu sẽ tự động rút và xáo trộn một mã đề riêng biệt từ ngân hàng câu hỏi.
+                    Thời gian làm bài <strong>35 phút</strong> với đồng hồ đếm ngược &amp; nhắc giờ tự động. Mỗi lượt tạo sẽ rút và xáo trộn một mã đề riêng biệt.
                 </p>
             </div>
 
@@ -156,7 +156,7 @@
                 </div>
 
                 <p class="text-center text-xs text-slate-500">
-                    Chế độ in đề giấy không bắt buộc nhập Họ tên/Lớp (nếu để trống sẽ tự in dòng kẻ để học sinh tự điền). Hỗ trợ tải riêng <strong>đề trắng</strong> hoặc <strong>đề kèm đáp án để chấm</strong>.
+                    Thời gian: <strong>35 phút</strong> (có nhắc giờ mốc 15p, 10p, 5p, 1p) • Thang điểm <strong>10</strong>.<br>Chế độ in đề giấy không bắt buộc nhập Họ tên/Lớp và hỗ trợ tải riêng <strong>đề trắng</strong> hoặc <strong>đề kèm đáp án để chấm</strong>.
                 </p>
             </div>
         </div>
@@ -180,6 +180,18 @@
                         class="px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-bold transition cursor-pointer">
                         👁 Hiện đáp án chấm
                     </button>
+                    <!-- Đồng hồ đếm giờ thi giấy 35 phút (chỉ hiển thị trên màn hình, không in) -->
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+                        <span id="paper-timer-display" class="tabular-nums text-indigo-700">35:00</span>
+                        <button id="btn-paper-timer-toggle" onclick="togglePaperTimer()" title="Bắt đầu / Tạm dừng đếm giờ 35 phút"
+                            class="px-2 py-0.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition cursor-pointer">
+                            ▶ Bắt đầu
+                        </button>
+                        <button onclick="resetPaperTimer()" title="Đặt lại 35:00"
+                            class="px-1.5 py-0.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-600 text-[11px] font-bold transition cursor-pointer">
+                            ↺
+                        </button>
+                    </div>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
@@ -258,13 +270,20 @@
                         <span id="header-progress" class="text-indigo-600">0/22 ý</span>
                     </div>
 
-                    <!-- Countdown Timer -->
-                    <div id="timer-box" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-700 font-bold text-sm tabular-nums">
+                    <!-- Countdown Timer (35 phút) -->
+                    <div id="timer-box" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-700 font-bold text-sm tabular-nums transition-colors">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
-                        <span id="timer-display">45:00</span>
+                        <span id="timer-display">35:00</span>
                     </div>
+
+                    <!-- Audio / Voice Reminder Toggle -->
+                    <button id="btn-sound-toggle" type="button" onclick="toggleReminderSound()" title="Bật/Tắt âm thanh & giọng đọc nhắc giờ"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+                        <span id="sound-icon">🔔</span>
+                        <span class="hidden lg:inline" id="sound-label">Nhắc giờ</span>
+                    </button>
 
                     <!-- Submit Button -->
                     <button id="btn-submit-top" onclick="handleSubmitClick()"
@@ -289,7 +308,7 @@
                         <span id="banner-exam-code" class="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-bold bg-white/20 backdrop-blur">
                             Mã đề: MĐ-0000
                         </span>
-                        <span class="text-xs sm:text-sm font-medium text-indigo-100">Thời gian: 45 phút • Thang điểm 10</span>
+                        <span class="text-xs sm:text-sm font-medium text-indigo-100">Thời gian: 35 phút • Thang điểm 10</span>
                     </div>
                     <h2 class="text-xl sm:text-2xl font-extrabold mt-2 tracking-tight">
                         ĐỀ KIỂM TRA TỔNG HỢP — TOÁN LỚP 10
@@ -423,6 +442,22 @@
         <footer class="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500 no-print">
             Hệ thống kiểm tra Toán 10 tự động xáo trộn đề • Chúc các em làm bài thật tốt!
         </footer>
+    </div>
+
+    <!-- Floating Student Time Reminder Banner (no-print) -->
+    <div id="time-reminder-toast"
+        class="fixed top-16 right-3 sm:right-6 z-50 hidden max-w-sm w-[calc(100%-1.5rem)] rounded-2xl border-2 shadow-xl p-4 transition-all duration-300 no-print">
+        <div class="flex items-start gap-3">
+            <div id="toast-icon" class="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0">⏰</div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                    <h4 id="toast-title" class="text-sm font-extrabold leading-tight">Nhắc thời gian</h4>
+                    <button type="button" onclick="hideReminderToast()" aria-label="Đóng thông báo"
+                        class="text-slate-400 hover:text-slate-700 text-sm font-bold px-1 cursor-pointer">✕</button>
+                </div>
+                <p id="toast-body" class="text-xs sm:text-sm mt-1 leading-relaxed"></p>
+            </div>
+        </div>
     </div>
 
     <!-- Custom Modal (No alert/confirm) -->
@@ -1322,9 +1357,21 @@
         let userPart1 = {}; // { qId: optIdx }
         let userPart2 = {}; // { "qId_key": boolean }
         let userPart3 = {}; // { qId: string }
+        const EXAM_DURATION_MINUTES = 35;
+        const EXAM_DURATION_SEC = EXAM_DURATION_MINUTES * 60;
+
         let isSubmitted = false;
-        let timeLeft = 45 * 60;
+        let timeLeft = EXAM_DURATION_SEC;
         let timerInterval = null;
+        let reminderSoundEnabled = true;
+        let triggeredMilestones = new Set();
+        let toastAutoHideTimer = null;
+
+        // Separate optional countdown timer for Paper Mode (35 minutes)
+        let paperTimeLeft = EXAM_DURATION_SEC;
+        let paperTimerInterval = null;
+        let paperTimerRunning = false;
+        let paperMilestones = new Set();
 
         const TOTAL_ITEMS = 12 + 8 + 2; // 22 items
 
@@ -1425,6 +1472,7 @@
         }
 
         function backToStartFromPaper() {
+            resetPaperTimer();
             document.getElementById('paper-preview-screen').classList.add('hidden');
             document.getElementById('start-screen').classList.remove('hidden');
         }
@@ -1523,7 +1571,7 @@
                     </div>
                     <div class="col-span-7 text-[13.5px] leading-snug">
                         <p class="font-bold uppercase text-[15px]">ĐỀ KIỂM TRA TỔNG HỢP — MÔN TOÁN 10</p>
-                        <p class="italic">Thời gian làm bài: 45 phút (không kể thời gian phát đề)</p>
+                        <p class="italic">Thời gian làm bài: 35 phút (không kể thời gian phát đề)</p>
                         <p class="font-bold mt-0.5">Mã đề: ${currentExam.examCode}</p>
                     </div>
                 </div>
@@ -1790,7 +1838,9 @@
             userPart2 = {};
             userPart3 = {};
             isSubmitted = false;
-            timeLeft = 45 * 60;
+            timeLeft = EXAM_DURATION_SEC;
+            triggeredMilestones = new Set();
+            hideReminderToast();
 
             // Update headers & banners
             document.getElementById('header-exam-code').textContent = currentExam.examCode;
@@ -1809,6 +1859,12 @@
             updateProgress();
             renderMathInElementSafe(document.getElementById('exam-workspace'));
             startTimer();
+            showReminderToast(
+                "Bắt đầu tính giờ (35 phút)",
+                "Đồng hồ đã bắt đầu đếm ngược <strong>35 phút</strong>. Hệ thống sẽ nhắc em ở các mốc <strong>15p, 10p, 5p, 1p</strong>.",
+                "info",
+                6500
+            );
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -2040,8 +2096,162 @@
         }
 
         /* =========================================================
-         * 7. TIMER LOGIC
+         * 7. TIMER LOGIC (35 PHÚT) & NHẮC THÍ SINH TỰ ĐỘNG
          * ========================================================= */
+        function toggleReminderSound() {
+            reminderSoundEnabled = !reminderSoundEnabled;
+            const iconEl = document.getElementById('sound-icon');
+            const labelEl = document.getElementById('sound-label');
+            const btn = document.getElementById('btn-sound-toggle');
+            if (reminderSoundEnabled) {
+                iconEl.textContent = "🔔";
+                if (labelEl) labelEl.textContent = "Nhắc giờ";
+                btn.className = "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer";
+                playBeep(1, 740);
+            } else {
+                iconEl.textContent = "🔕";
+                if (labelEl) labelEl.textContent = "Đã tắt tiếng";
+                btn.className = "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-400 text-xs font-bold transition cursor-pointer";
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            }
+        }
+
+        function playBeep(times = 1, freq = 820) {
+            if (!reminderSoundEnabled) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                for (let i = 0; i < times; i++) {
+                    const startAt = ctx.currentTime + i * 0.28;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, startAt);
+                    gain.gain.setValueAtTime(0.001, startAt);
+                    gain.gain.exponentialRampToValueAtTime(0.18, startAt + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.22);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(startAt);
+                    osc.stop(startAt + 0.23);
+                }
+            } catch (e) {
+                // Ignore browser autoplay restrictions
+            }
+        }
+
+        function speakReminder(text) {
+            if (!reminderSoundEnabled || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'vi-VN';
+                utter.rate = 1.0;
+                window.speechSynthesis.speak(utter);
+            } catch (e) {
+                // Ignore speech synthesis errors
+            }
+        }
+
+        function showReminderToast(title, htmlBody, level = "info", autoHideMs = 8000) {
+            const toast = document.getElementById('time-reminder-toast');
+            const iconEl = document.getElementById('toast-icon');
+            const titleEl = document.getElementById('toast-title');
+            const bodyEl = document.getElementById('toast-body');
+
+            clearTimeout(toastAutoHideTimer);
+
+            const styles = {
+                info: {
+                    box: "bg-indigo-50 border-indigo-300 text-indigo-950",
+                    iconBox: "bg-indigo-600 text-white",
+                    icon: "⏱️"
+                },
+                warn: {
+                    box: "bg-amber-50 border-amber-400 text-amber-950",
+                    iconBox: "bg-amber-500 text-white",
+                    icon: "⏰"
+                },
+                danger: {
+                    box: "bg-rose-50 border-rose-500 text-rose-950",
+                    iconBox: "bg-rose-600 text-white",
+                    icon: "🚨"
+                }
+            };
+            const st = styles[level] || styles.info;
+
+            toast.className = `fixed top-16 right-3 sm:right-6 z-50 max-w-sm w-[calc(100%-1.5rem)] rounded-2xl border-2 shadow-xl p-4 transition-all duration-300 no-print ${st.box}`;
+            iconEl.className = `w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0 ${st.iconBox}`;
+            iconEl.textContent = st.icon;
+            titleEl.textContent = title;
+            bodyEl.innerHTML = htmlBody;
+
+            if (autoHideMs > 0) {
+                toastAutoHideTimer = setTimeout(hideReminderToast, autoHideMs);
+            }
+        }
+
+        function hideReminderToast() {
+            const toast = document.getElementById('time-reminder-toast');
+            if (toast) toast.classList.add('hidden');
+            clearTimeout(toastAutoHideTimer);
+        }
+
+        function checkTimeMilestones(secLeft, isPaper = false) {
+            const setRef = isPaper ? paperMilestones : triggeredMilestones;
+            const totalDone = Object.keys(userPart1).length + Object.keys(userPart2).length + Object.keys(userPart3).length;
+            const remainingItems = TOTAL_ITEMS - totalDone;
+            const progressHint = isPaper
+                ? "Các em chú ý phân bố thời gian làm bài trên giấy."
+                : (remainingItems > 0
+                    ? `Em đã làm <strong>${totalDone}/${TOTAL_ITEMS}</strong> ý (còn <strong>${remainingItems}</strong> ý chưa điền).`
+                    : `Em đã điền đủ <strong>${TOTAL_ITEMS}/${TOTAL_ITEMS}</strong> ý, hãy kiểm tra lại kết quả.`);
+
+            if (secLeft === 15 * 60 && !setRef.has(15)) {
+                setRef.add(15);
+                playBeep(1, 700);
+                showReminderToast(
+                    "Còn 15 phút làm bài",
+                    `Đã qua 20 phút — còn <strong>15 phút</strong>. ${progressHint}`,
+                    "info",
+                    9000
+                );
+            } else if (secLeft === 10 * 60 && !setRef.has(10)) {
+                setRef.add(10);
+                playBeep(2, 780);
+                speakReminder("Chú ý, còn 10 phút làm bài.");
+                showReminderToast(
+                    "Nhắc giờ: Còn 10 phút!",
+                    `Chỉ còn <strong>10 phút</strong> nữa. ${progressHint}`,
+                    "warn",
+                    10000
+                );
+            } else if (secLeft === 5 * 60 && !setRef.has(5)) {
+                setRef.add(5);
+                playBeep(2, 880);
+                speakReminder("Sắp hết giờ, chỉ còn 5 phút. Thí sinh nhanh chóng kiểm tra lại bài làm.");
+                showReminderToast(
+                    "Sắp hết giờ: Còn 5 phút!",
+                    `Chỉ còn <strong>5 phút</strong>! Hãy rà soát nhanh các câu hỏi. ${progressHint}`,
+                    "danger",
+                    12000
+                );
+            } else if (secLeft === 60 && !setRef.has(1)) {
+                setRef.add(1);
+                playBeep(3, 980);
+                speakReminder("Chỉ còn 1 phút cuối cùng.");
+                showReminderToast(
+                    "CHỈ CÒN 1 PHÚT CUỐI!",
+                    isPaper
+                        ? "Chỉ còn <strong>1 phút</strong>! Các em chuẩn bị dừng bút nộp bài."
+                        : `Chỉ còn <strong>1 phút</strong>! Hệ thống sẽ <strong>tự động nộp bài</strong> khi về 00:00. ${progressHint}`,
+                    "danger",
+                    0
+                );
+            }
+        }
+
         function startTimer() {
             clearInterval(timerInterval);
             updateTimerDisplay();
@@ -2052,8 +2262,17 @@
                 }
                 timeLeft--;
                 updateTimerDisplay();
+                checkTimeMilestones(timeLeft, false);
                 if (timeLeft <= 0) {
                     clearInterval(timerInterval);
+                    playBeep(3, 620);
+                    speakReminder("Hết giờ làm bài. Hệ thống đã tự động nộp bài.");
+                    showReminderToast(
+                        "Hết giờ làm bài (35 phút)!",
+                        "Hệ thống đã <strong>tự động nộp bài</strong> và chấm điểm cho em.",
+                        "danger",
+                        9000
+                    );
                     submitExam(true);
                 }
             }, 1000);
@@ -2066,10 +2285,72 @@
 
             const box = document.getElementById('timer-box');
             if (timeLeft <= 300) {
-                box.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold text-sm tabular-nums animate-pulse";
+                box.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-700 font-bold text-sm tabular-nums animate-pulse transition-colors";
+            } else if (timeLeft <= 600) {
+                box.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 font-bold text-sm tabular-nums transition-colors";
             } else {
-                box.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-700 font-bold text-sm tabular-nums";
+                box.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-700 font-bold text-sm tabular-nums transition-colors";
             }
+        }
+
+        // Paper Mode 35-minute classroom timer controls
+        function updatePaperTimerUI() {
+            const disp = document.getElementById('paper-timer-display');
+            const btn = document.getElementById('btn-paper-timer-toggle');
+            if (!disp || !btn) return;
+            const mins = Math.floor(Math.max(0, paperTimeLeft) / 60);
+            const secs = Math.max(0, paperTimeLeft) % 60;
+            disp.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            if (paperTimeLeft <= 300) {
+                disp.className = "tabular-nums text-rose-600 font-extrabold";
+            } else if (paperTimeLeft <= 600) {
+                disp.className = "tabular-nums text-amber-700 font-extrabold";
+            } else {
+                disp.className = "tabular-nums text-indigo-700 font-extrabold";
+            }
+            btn.textContent = paperTimerRunning ? "⏸ Tạm dừng" : "▶ Bắt đầu";
+        }
+
+        function togglePaperTimer() {
+            if (paperTimerRunning) {
+                clearInterval(paperTimerInterval);
+                paperTimerRunning = false;
+                updatePaperTimerUI();
+            } else {
+                if (paperTimeLeft <= 0) {
+                    paperTimeLeft = EXAM_DURATION_SEC;
+                    paperMilestones = new Set();
+                }
+                paperTimerRunning = true;
+                updatePaperTimerUI();
+                paperTimerInterval = setInterval(() => {
+                    paperTimeLeft--;
+                    updatePaperTimerUI();
+                    checkTimeMilestones(paperTimeLeft, true);
+                    if (paperTimeLeft <= 0) {
+                        clearInterval(paperTimerInterval);
+                        paperTimerRunning = false;
+                        updatePaperTimerUI();
+                        playBeep(3, 620);
+                        speakReminder("Hết 35 phút làm bài. Các em dừng bút nộp bài.");
+                        showReminderToast(
+                            "Hết 35 phút làm bài!",
+                            "Đã hết thời gian làm bài trên giấy. Các em dừng bút và nộp bài!",
+                            "danger",
+                            0
+                        );
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetPaperTimer() {
+            clearInterval(paperTimerInterval);
+            paperTimerRunning = false;
+            paperTimeLeft = EXAM_DURATION_SEC;
+            paperMilestones = new Set();
+            hideReminderToast();
+            updatePaperTimerUI();
         }
 
         /* =========================================================
@@ -2123,7 +2404,7 @@
         function openNewExamModal() {
             openModal(
                 "Tạo đề mới ngẫu nhiên?",
-                "Hệ thống sẽ rút câu hỏi mới và xáo trộn lại toàn bộ đề thi với một <strong>Mã đề mới</strong>. Đồng hồ 45 phút sẽ bắt đầu lại.",
+                "Hệ thống sẽ rút câu hỏi mới và xáo trộn lại toàn bộ đề thi với một <strong>Mã đề mới</strong>. Đồng hồ 35 phút sẽ bắt đầu lại.",
                 "Tạo đề mới",
                 initFreshExamSession
             );
@@ -2265,7 +2546,7 @@
             const totalScore = p1Score + p2Score + p3Score;
 
             // Populate Result Summary
-            const usedSec = 45 * 60 - Math.max(0, timeLeft);
+            const usedSec = EXAM_DURATION_SEC - Math.max(0, timeLeft);
             const usedMin = Math.floor(usedSec / 60);
             const usedRemSec = usedSec % 60;
             const nowStr = new Date().toLocaleString('vi-VN');
