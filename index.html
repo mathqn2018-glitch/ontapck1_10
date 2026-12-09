@@ -1735,7 +1735,8 @@
 
             const nameSuffix = studentInfo.name ? `_${removeVietnameseTones(studentInfo.name)}` : '';
             const classSuffix = studentInfo.cls ? `_${removeVietnameseTones(studentInfo.cls)}` : '';
-            const fileName = `De_Giay_Toan_10_${currentExam.examCode}${nameSuffix}${classSuffix}.pdf`;
+            const safeCode = removeVietnameseTones(currentExam.examCode || 'MD');
+            const fileName = `De_Giay_Toan_10_${safeCode}${nameSuffix}${classSuffix}.pdf`;
             const sheetEl = document.getElementById('paper-sheet-content');
 
             try {
@@ -1778,7 +1779,8 @@
                 return;
             }
 
-            const fileName = `De_Va_Dap_An_Toan_10_${currentExam.examCode}.pdf`;
+            const safeCode = removeVietnameseTones(currentExam.examCode || 'MD');
+            const fileName = `De_Va_Dap_An_Toan_10_${safeCode}.pdf`;
             const bundleEl = document.getElementById('paper-full-bundle');
             const ansEl = document.getElementById('paper-answer-key');
             const wasHidden = ansEl.classList.contains('hidden');
@@ -2639,12 +2641,14 @@
                 return;
             }
 
+            const safeCode = removeVietnameseTones(currentExam.examCode || 'MD');
             const safeName = removeVietnameseTones(studentInfo.name || 'Hoc_Sinh');
             const safeClass = removeVietnameseTones(studentInfo.cls || '10');
-            const fileName = `Bai_Lam_Toan_10_${currentExam.examCode}_${safeName}_${safeClass}.pdf`;
+            const fileName = `Bai_Lam_Toan_10_${safeCode}_${safeName}_${safeClass}.pdf`;
 
             const exportArea = document.getElementById('exam-export-area');
             const noPrintEls = exportArea.querySelectorAll('.no-print');
+            const prevScrollY = window.scrollY;
 
             try {
                 btn.disabled = true;
@@ -2662,14 +2666,20 @@
                 });
 
                 noPrintEls.forEach(el => el.classList.add('hidden'));
+                window.scrollTo(0, 0);
+                await new Promise(resolve => setTimeout(resolve, 120));
+
+                // Giảm scale trên trang dài hoặc thiết bị di động để tránh vượt giới hạn canvas gây PDF trắng
+                const isTallOrMobile = (window.innerWidth < 768) || (exportArea.scrollHeight > 4500);
+                const canvasScale = isTallOrMobile ? 1.4 : 2;
 
                 const opt = {
-                    margin: [10, 10, 10, 10],
+                    margin: [8, 8, 8, 8],
                     filename: fileName,
-                    image: { type: 'jpeg', quality: 0.96 },
-                    html2canvas: { scale: 2, useCORS: true, logging: false, scrollY: 0 },
+                    image: { type: 'jpeg', quality: 0.94 },
+                    html2canvas: { scale: canvasScale, useCORS: true, logging: false, scrollY: 0, scrollX: 0 },
                     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                    pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+                    pagebreak: { mode: ['css', 'legacy'] }
                 };
 
                 await html2pdf().set(opt).from(exportArea).save();
@@ -2678,6 +2688,7 @@
                 window.print();
             } finally {
                 noPrintEls.forEach(el => el.classList.remove('hidden'));
+                window.scrollTo(0, prevScrollY);
                 btn.disabled = false;
                 btn.innerHTML = originalHtml;
             }
